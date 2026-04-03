@@ -1,0 +1,10 @@
+{
+  "name": "roomify",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix roomifyMod run dev",
+    "build": "npm --prefix roomifyMod run build",
+    "start": "npm --prefix roomifyMod run start",
+    "typecheck": "npm --prefix roomifyMod run typecheck"
+  }
+}
