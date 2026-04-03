@@ -1,5 +1,8 @@
-export const PUTER_WORKER_URL = import.meta.env.VITE_PUTER_WORKER_URL || "";
-
+const workerUrl = import.meta.env.VITE_PUTER_WORKER_URL?.trim();
+if (!workerUrl) {
+    throw new Error("Missing required env var: VITE_PUTER_WORKER_URL");
+    }
+export const PUTER_WORKER_URL = workerUrl;
 // Storage Paths
 export const STORAGE_PATHS = {
     ROOT: "roomify",

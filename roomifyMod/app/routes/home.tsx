@@ -25,7 +25,7 @@ export default function Home() {
   const handleUploadComplete = async (_base64Image: string) => {
     const newId = Date.now().toString();
 
-    navigate(`/visualizer/${newId}`);
+      navigate(`/visualizer/${newId}`, { state: { image: _base64Image } });
 
     return true;
   };
@@ -60,7 +60,7 @@ export default function Home() {
                             </div>
 
                             <h3>Upload your floor plan</h3>
-                            <p>Supports JPG and PNG formats up to 10MB</p>
+                            <p>Supports JPG and PNG formats up to 50MB</p>
                         </div>
                         <Upload onComplete={handleUploadComplete} />
                     </div>

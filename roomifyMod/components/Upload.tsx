@@ -50,12 +50,22 @@ const Upload = ({ onComplete }: UploadProps) => {
       return;
     }
 
-    clearUploadTimers();
+        const MAX_FILE_SIZE_MB = 50;
+        if (nextFile.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
+                return;
+          }
+
+        clearUploadTimers();
     setFile(nextFile);
     setProgress(0);
     setIsDragging(false);
 
     const reader = new FileReader();
+
+    reader.onerror = () => {
+        setFile(null);
+          setProgress(0);
+           };
 
     reader.onload = () => {
       const base64Data =
@@ -122,6 +132,12 @@ const Upload = ({ onComplete }: UploadProps) => {
     }
 
     setIsDragging(false);
+
+    const droppedFile = event.dataTransfer. files[0];
+    const allowedTypes = ['image/jpeg', 'image/png'];
+    if (droppedFile && allowedTypes. includes(droppedFile.type)) {
+      processFile(droppedFile);
+    }
 
     const nextFile = event.dataTransfer.files?.[0];
 
