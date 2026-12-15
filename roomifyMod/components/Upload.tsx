@@ -10,19 +10,19 @@ import { CheckCircle2, ImageIcon, UploadIcon } from "lucide-react";
 
 import type { AuthContext } from "../app/root";
 import {
+  MAX_UPLOAD_SIZE_MB,
   PROGRESS_INTERVAL_MS,
   PROGRESS_STEP,
   REDIRECT_DELAY_MS,
 } from "../../lib/constants";
 
-type UploadProps = {
-  onComplete?: (base64Data: string) => void;
-};
+const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png"];
 
-const Upload = ({ onComplete }: UploadProps) => {
+const Upload = ({ onComplete, onAuthRequired, className = "" }: UploadProps) => {
   const [file, setFile] = useState<File | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const progressIntervalRef = useRef<ReturnType<typeof setInterval> | null>(
     null,
@@ -47,15 +47,22 @@ const Upload = ({ onComplete }: UploadProps) => {
 
   const processFile = (nextFile: File) => {
     if (!isSignedIn) {
+      onAuthRequired?.();
       return;
     }
 
-        const MAX_FILE_SIZE_MB = 50;
-        if (nextFile.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
-                return;
-          }
+    if (!ALLOWED_IMAGE_TYPES.includes(nextFile.type)) {
+      setErrorMessage("Please upload a JPG or PNG floor plan image.");
+      return;
+    }
 
-        clearUploadTimers();
+    if (nextFile.size > MAX_UPLOAD_SIZE_MB * 1024 * 1024) {
+      setErrorMessage(`File exceeds the ${MAX_UPLOAD_SIZE_MB} MB limit.`);
+      return;
+    }
+
+    setErrorMessage(null);
+    clearUploadTimers();
     setFile(nextFile);
     setProgress(0);
     setIsDragging(false);
@@ -63,9 +70,10 @@ const Upload = ({ onComplete }: UploadProps) => {
     const reader = new FileReader();
 
     reader.onerror = () => {
-        setFile(null);
-          setProgress(0);
-           };
+      setFile(null);
+      setProgress(0);
+      setErrorMessage("Could not read the selected file. Please try again.");
+    };
 
     reader.onload = () => {
       const base64Data =
@@ -78,7 +86,7 @@ const Upload = ({ onComplete }: UploadProps) => {
           if (nextProgress === 100) {
             clearUploadTimers();
             redirectTimeoutRef.current = setTimeout(() => {
-              onComplete?.(base64Data);
+              void onComplete?.(base64Data, nextFile.name);
             }, REDIRECT_DELAY_MS);
           }
 
@@ -92,11 +100,12 @@ const Upload = ({ onComplete }: UploadProps) => {
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     if (!isSignedIn) {
+      onAuthRequired?.();
+      event.target.value = "";
       return;
     }
 
     const nextFile = event.target.files?.[0];
-
     if (nextFile) {
       processFile(nextFile);
     }
@@ -106,75 +115,75 @@ const Upload = ({ onComplete }: UploadProps) => {
 
   const handleDragOver = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault();
-
-    if (!isSignedIn) {
-      return;
-    }
-
+    if (!isSignedIn) return;
     setIsDragging(true);
   };
 
   const handleDragLeave = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault();
-
-    if (!isSignedIn) {
-      return;
-    }
-
+    if (!isSignedIn) return;
     setIsDragging(false);
   };
 
   const handleDrop = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault();
+    setIsDragging(false);
 
     if (!isSignedIn) {
+      onAuthRequired?.();
       return;
     }
 
-    setIsDragging(false);
-
-    const droppedFile = event.dataTransfer. files[0];
-    const allowedTypes = ['image/jpeg', 'image/png'];
-    if (droppedFile && allowedTypes. includes(droppedFile.type)) {
+    const droppedFile = event.dataTransfer.files?.[0];
+    if (droppedFile) {
       processFile(droppedFile);
-    }
-
-    const nextFile = event.dataTransfer.files?.[0];
-
-    if (nextFile) {
-      processFile(nextFile);
     }
   };
 
   return (
-    <div className="upload">
+    <div className={`upload ${className}`.trim()}>
       {!file ? (
-        <div
-          className={`dropzone ${isDragging ? "is-dragging" : ""}`}
-          onDragOver={handleDragOver}
-          onDragLeave={handleDragLeave}
-          onDrop={handleDrop}
-        >
-          <input
-            type="file"
-            className="drop-input"
-            accept=".jpg,.jpeg,.png"
-            disabled={!isSignedIn}
-            onChange={handleChange}
-          />
+        <>
+          <div
+            className={`dropzone ${isDragging ? "is-dragging" : ""}`}
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+            onClick={() => {
+              if (!isSignedIn) {
+                onAuthRequired?.();
+              }
+            }}
+          >
+            {isSignedIn && (
+              <input
+                type="file"
+                className="drop-input"
+                accept=".jpg,.jpeg,.png"
+                onChange={handleChange}
+              />
+            )}
 
-          <div className="drop-content">
-            <div className="drop-icon">
-              <UploadIcon size={20} />
+            <div className="drop-content">
+              <div className="drop-icon">
+                <UploadIcon size={20} />
+              </div>
+              <p>
+                {isSignedIn
+                  ? "Click to upload or drag and drop"
+                  : "Sign in with Puter to upload your floor plan"}
+              </p>
+              <p className="help">
+                JPG or PNG • Maximum file size {MAX_UPLOAD_SIZE_MB} MB
+              </p>
             </div>
-            <p>
-              {isSignedIn
-                ? "Click to upload or drag and drop"
-                : "Sign in or Sign Up with Puter to upload"}
-            </p>
-            <p className="help">Maximum file size 50 MB</p>
           </div>
-        </div>
+          {errorMessage && (
+            <p className="mt-2 text-xs font-medium text-red-600 text-center">
+              {errorMessage}
+            </p>
+          )}
+        </>
       ) : (
         <div className="upload-status">
           <div className="status-content">
