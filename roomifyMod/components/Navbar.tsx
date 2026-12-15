@@ -1,5 +1,5 @@
 import { Box } from "lucide-react";
-import { useOutletContext } from "react-router";
+import { Link, useOutletContext } from "react-router";
 
 import type { AuthContext } from "../app/root";
 import Button from "./ui/Button";
@@ -30,16 +30,16 @@ const Navbar = () => {
     <header className="navbar">
       <nav className="inner">
         <div className="left">
-          <div className="brand">
+          <Link to="/" className="brand">
             <Box className="logo" />
             <span className="name">Roomify</span>
-          </div>
+          </Link>
 
           <div className="links">
-            <a href="#">Product</a>
-            <a href="#">Pricing</a>
-            <a href="#">Community</a>
-            <a href="#">Enterprise</a>
+            <a href="#upload">Visualizer</a>
+            <a href="#projects">Projects</a>
+            <a href="#community">Community</a>
+            <a href="#partners">Partners</a>
           </div>
         </div>
 

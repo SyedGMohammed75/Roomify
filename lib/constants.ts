@@ -1,14 +1,18 @@
-const workerUrl = import.meta.env.VITE_PUTER_WORKER_URL?.trim();
-if (!workerUrl) {
-    throw new Error("Missing required env var: VITE_PUTER_WORKER_URL");
-    }
-export const PUTER_WORKER_URL = workerUrl;
+const rawWorkerUrl = import.meta.env.VITE_PUTER_WORKER_URL?.trim() || "";
+const isPlaceholderWorker =
+    !rawWorkerUrl || rawWorkerUrl.includes("your-puter-worker-url-here");
+
+export const PUTER_WORKER_URL = isPlaceholderWorker ? "" : rawWorkerUrl;
+
 // Storage Paths
 export const STORAGE_PATHS = {
     ROOT: "roomify",
     SOURCES: "roomify/sources",
     RENDERS: "roomify/renders",
 } as const;
+
+// KV Storage Keys
+export const PROJECT_KV_PREFIX = "roomify_project_";
 
 // Timing Constants (in milliseconds)
 export const SHARE_STATUS_RESET_DELAY_MS = 1500;
@@ -20,12 +24,57 @@ export const PROGRESS_STEP = 5;
 // UI Constants
 export const GRID_OVERLAY_SIZE = "60px 60px";
 export const GRID_COLOR = "#3B82F6";
+export const MAX_UPLOAD_SIZE_MB = 50;
 
 // HTTP Status Codes
 export const UNAUTHORIZED_STATUSES = [401, 403];
 
 // Image Dimensions
 export const IMAGE_RENDER_DIMENSION = 1024;
+
+// Architectural Style Presets for QoL customization
+export const STYLE_PRESETS = [
+    {
+        id: "modern-architectural",
+        label: "Modern Daylight",
+        promptHint: "Crisp modern architectural materials, light oak hardwood floors, warm white plaster walls, minimalist contemporary furnishings.",
+    },
+    {
+        id: "warm-scandinavian",
+        label: "Scandinavian",
+        promptHint: "Pale Nordic birch flooring, soft matte off-white walls, natural linen textiles, light wood furniture, airy daylight.",
+    },
+    {
+        id: "japandi-zen",
+        label: "Japandi",
+        promptHint: "Warm walnut and tatami-inspired textures, earthy beige walls, low-profile natural timber furniture, serene balanced shadows.",
+    },
+    {
+        id: "industrial-loft",
+        label: "Industrial Loft",
+        promptHint: "Polished concrete and dark smoked oak floors, subtle exposed brick accents, charcoal metal fixtures, leather seating.",
+    },
+    {
+        id: "luxury-contemporary",
+        label: "Luxury Stone",
+        promptHint: "Large-format travertine and herringbone parquet floors, warm marble kitchen counters, brass accents, plush modern upholstery.",
+    },
+] as const;
+
+export const FEATURED_DEMO_PROJECTS: DesignItem[] = [
+    {
+        id: "demo-brooklyn-loft",
+        name: "Project Brooklyn",
+        sourceImage: "https://roomify-mlhuk267-dfwu1i.puter.site/projects/1770803585402/source.png",
+        renderedImage: "https://roomify-mlhuk267-dfwu1i.puter.site/projects/1770803585402/rendered.png",
+        timestamp: new Date("2026-05-06T10:00:00Z").getTime(),
+        ownerId: "community-demo",
+        sharedBy: "Syed",
+        sharedAt: "2026-05-06T10:00:00Z",
+        isPublic: true,
+        stylePreset: "modern-architectural",
+    },
+];
 
 export const ROOMIFY_RENDER_PROMPT = `
 TASK: Convert the input 2D floor plan into a **photorealistic, top‑down 3D architectural render**.
